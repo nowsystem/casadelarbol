@@ -1,0 +1,805 @@
+<!--
+=======================================================
+  ESTRUCTURA DE ARCHIVOS LOCALES — Casa del Árbol
+=======================================================
+  casa-del-arbol-demo.html   ← este archivo
+  assets/
+  ├── img/
+  │   ├── logo.png                  ← Logo principal (nav + login). Fondo transparente recomendado.
+  │   ├── hero-poster.jpg           ← Imagen del hero mientras carga el video (landscape, min 1600px ancho)
+  │   ├── cabana-el-roble.jpg       ← Foto portada Cabaña El Roble (ratio 4:3, min 800px)
+  │   ├── cabana-la-ceiba.jpg       ← Foto portada Cabaña La Ceiba (ratio 4:3, min 800px)
+  │   ├── cabana-bambu.jpg          ← Foto portada Cabaña Bambú (ratio 4:3, min 800px)
+  │   ├── villa-arbol.jpg           ← Foto portada Villa Árbol (ratio 4:3, min 800px)
+  │   ├── galeria-principal.jpg     ← Galería: imagen principal grande (landscape, min 1200px)
+  │   ├── galeria-bosque.jpg        ← Galería: foto del bosque/entorno
+  │   ├── galeria-amanecer.jpg      ← Galería: amanecer o atardecer
+  │   ├── galeria-interior.jpg      ← Galería: interior de una cabaña
+  │   ├── galeria-naturaleza.jpg    ← Galería: paisaje o naturaleza
+  │   ├── cliente-maria.jpg         ← Avatar testimonio (cuadrado, min 100x100px) — opcional
+  │   ├── cliente-carlos.jpg        ← Avatar testimonio — opcional
+  │   └── cliente-ana.jpg           ← Avatar testimonio — opcional
+  └── video/
+      └── hero.mp4                  ← Video de fondo del hero (landscape, idealmente 1080p o 4K)
+                                       Si no tienes video, quita el tag <video> y usa hero-poster.jpg
+                                       directamente como background-image del .hero
+=======================================================
+-->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Casa del Árbol — Sistema de Reservas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+:root {
+  --verde:#2d6a4f; --verde-oscuro:#1b4332; --verde-claro:#52b788;
+  --crema:#faf8f3; --tierra:#c77c3c; --dorado:#e9c46a;
+  --text:#1a1a1a; --muted:#6b7280;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;color:var(--text);background:#fff;overflow-x:hidden;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:1rem 2rem;
+  background:rgba(255,255,255,.92);backdrop-filter:blur(12px);
+  border-bottom:1px solid rgba(0,0,0,.06);
+  display:flex;align-items:center;justify-content:space-between;}
+.nav-brand{display:flex;align-items:center;gap:.6rem;}
+.nav-icon{width:36px;height:36px;background:var(--verde);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;color:white;font-size:1.1rem;}
+.nav-name{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--verde-oscuro);}
+.nav-links{display:flex;gap:2rem;align-items:center;}
+.nav-links a{text-decoration:none;font-size:.85rem;font-weight:500;color:var(--muted);transition:color .2s;}
+.nav-links a:hover{color:var(--verde);}
+.nav-cta{background:var(--verde);color:white!important;padding:.5rem 1.2rem;border-radius:8px;font-size:.82rem!important;}
+.nav-cta:hover{background:var(--verde-oscuro)!important;color:white!important;}
+
+/* HERO */
+.hero{min-height:100vh;position:relative;overflow:hidden;display:flex;align-items:center;}
+.hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.42);}
+.hero-overlay{position:absolute;inset:0;background:linear-gradient(135deg,rgba(27,67,50,.72) 0%,rgba(0,0,0,.18) 100%);}
+.hero-content{position:relative;z-index:2;max-width:1200px;margin:0 auto;padding:7rem 2rem 4rem;
+  display:grid;grid-template-columns:1fr 420px;gap:4rem;align-items:center;}
+.hero-badge{display:inline-flex;align-items:center;gap:.5rem;
+  background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);
+  border-radius:20px;padding:.3rem .9rem;font-size:.78rem;color:rgba(255,255,255,.9);margin-bottom:1.5rem;}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(2.4rem,5vw,3.6rem);
+  font-weight:900;color:#fff;line-height:1.1;margin-bottom:1.2rem;}
+.hero h1 span{color:#95d5b2;}
+.hero-sub{font-size:1rem;color:rgba(255,255,255,.8);line-height:1.7;max-width:480px;margin-bottom:2rem;}
+.hero-actions{display:flex;gap:1rem;flex-wrap:wrap;}
+.btn-hero-solid{display:inline-flex;align-items:center;gap:.5rem;background:white;color:var(--verde-oscuro);
+  font-weight:700;font-size:.9rem;padding:.85rem 2rem;border-radius:10px;text-decoration:none;
+  transition:transform .2s,box-shadow .2s;border:none;}
+.btn-hero-solid:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(0,0,0,.25);color:var(--verde-oscuro);}
+.btn-hero-ghost{display:inline-flex;align-items:center;gap:.5rem;background:rgba(255,255,255,.12);
+  color:white;border:1.5px solid rgba(255,255,255,.35);font-weight:500;font-size:.9rem;
+  padding:.85rem 2rem;border-radius:10px;text-decoration:none;transition:background .2s;}
+.btn-hero-ghost:hover{background:rgba(255,255,255,.22);color:white;}
+
+/* SEARCH CARD */
+.search-card{background:white;border-radius:20px;padding:1.8rem;box-shadow:0 24px 64px rgba(0,0,0,.3);}
+.search-card h6{font-weight:700;color:var(--verde-oscuro);font-size:.9rem;margin-bottom:1.2rem;}
+.s-label{font-size:.75rem;font-weight:600;color:var(--muted);margin-bottom:.3rem;display:block;}
+.s-input{width:100%;border:1.5px solid #e5e7eb;border-radius:8px;padding:.6rem .9rem;
+  font-size:.88rem;color:var(--text);transition:border-color .2s;outline:none;}
+.s-input:focus{border-color:var(--verde-claro);box-shadow:0 0 0 3px rgba(82,183,136,.12);}
+.btn-buscar{width:100%;background:var(--verde);color:white;border:none;border-radius:8px;
+  padding:.7rem;font-weight:700;font-size:.9rem;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:.4rem;transition:background .2s;margin-top:.8rem;}
+.btn-buscar:hover{background:var(--verde-oscuro);}
+
+/* STATS */
+.stats{background:var(--crema);padding:2.5rem 2rem;border-bottom:1px solid #e9e5db;}
+.stats-inner{max-width:900px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;text-align:center;}
+.stat-val{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:var(--verde-oscuro);}
+.stat-lbl{font-size:.78rem;color:var(--muted);margin-top:.2rem;}
+
+/* SECTIONS */
+.section{padding:5rem 2rem;}
+.section-inner{max-width:1200px;margin:0 auto;}
+.section-eyebrow{font-size:.78rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--verde);margin-bottom:.6rem;}
+.section-title{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,3vw,2.6rem);font-weight:700;color:var(--verde-oscuro);margin-bottom:1rem;}
+.section-sub{color:var(--muted);font-size:1rem;max-width:560px;line-height:1.7;}
+
+/* CABAÑAS */
+.cabanas-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:1.8rem;margin-top:3rem;}
+.cabana-card{border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.07);
+  transition:transform .25s,box-shadow .25s;background:white;border:1px solid #f0ede7;}
+.cabana-card:hover{transform:translateY(-6px);box-shadow:0 16px 40px rgba(0,0,0,.13);}
+.card-img-wrap{position:relative;aspect-ratio:4/3;overflow:hidden;}
+.card-img-wrap img{width:100%;height:100%;object-fit:cover;transition:transform .35s;}
+.cabana-card:hover .card-img-wrap img{transform:scale(1.05);}
+.precio-badge{position:absolute;top:.8rem;right:.8rem;background:var(--verde-oscuro);color:white;
+  font-size:.72rem;font-weight:700;padding:.3rem .7rem;border-radius:6px;}
+.cap-badge{position:absolute;top:.8rem;left:.8rem;background:rgba(255,255,255,.93);
+  font-size:.72rem;font-weight:600;color:var(--verde-oscuro);
+  padding:.3rem .7rem;border-radius:6px;display:flex;align-items:center;gap:.3rem;}
+.card-body{padding:1.2rem;}
+.card-name{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--verde-oscuro);margin-bottom:.4rem;}
+.card-desc{font-size:.82rem;color:var(--muted);line-height:1.5;margin-bottom:.8rem;}
+.tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.9rem;}
+.tag{background:#f0fdf4;color:#166534;font-size:.7rem;font-weight:600;padding:.2rem .55rem;border-radius:5px;border:1px solid #bbf7d0;}
+.card-footer-row{display:flex;align-items:center;justify-content:space-between;}
+.card-price{font-size:1.1rem;font-weight:800;color:var(--verde);}
+.card-price-lbl{font-size:.7rem;color:var(--muted);display:block;}
+.btn-ver{background:var(--verde);color:white;border:none;border-radius:8px;
+  padding:.5rem 1.1rem;font-size:.82rem;font-weight:700;text-decoration:none;
+  display:inline-flex;align-items:center;gap:.3rem;transition:background .2s;}
+.btn-ver:hover{background:var(--verde-oscuro);color:white;}
+
+/* GALERÍA */
+.gallery{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:200px 200px;gap:10px;border-radius:16px;overflow:hidden;margin-top:3rem;}
+.gallery img{width:100%;height:100%;object-fit:cover;}
+.gallery .main{grid-row:1/3;}
+
+/* SERVICIOS */
+.srv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.2rem;margin-top:3rem;}
+.srv-item{display:flex;gap:1rem;align-items:flex-start;background:white;border-radius:12px;padding:1.2rem 1.4rem;border:1px solid #e9e5db;}
+.srv-icon{width:44px;height:44px;background:#f0fdf4;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
+.srv-title{font-weight:700;font-size:.9rem;color:var(--verde-oscuro);margin-bottom:.25rem;}
+.srv-desc{font-size:.78rem;color:var(--muted);line-height:1.5;}
+
+/* PASOS */
+.pasos-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;margin-top:3rem;position:relative;}
+.pasos-grid::before{content:'';position:absolute;top:30px;left:10%;right:10%;height:1px;background:#d1fae5;z-index:0;}
+.paso{text-align:center;position:relative;z-index:1;}
+.paso-num{width:60px;height:60px;border-radius:50%;background:var(--verde);color:white;
+  font-size:1.5rem;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;
+  box-shadow:0 4px 16px rgba(45,106,79,.3);position:relative;}
+.paso-num .n{position:absolute;top:-4px;right:-4px;width:20px;height:20px;border-radius:50%;
+  background:var(--tierra);color:white;font-size:.65rem;font-weight:800;
+  display:flex;align-items:center;justify-content:center;}
+.paso-title{font-weight:700;font-size:.9rem;color:var(--verde-oscuro);margin-bottom:.3rem;}
+.paso-desc{font-size:.78rem;color:var(--muted);line-height:1.5;}
+
+/* PANTALLAS SISTEMA */
+.screens{background:#0d1f16;padding:5rem 2rem;}
+.screens .section-title{color:white;}
+.screens .section-eyebrow{color:#52b788;}
+.screens .section-sub{color:rgba(255,255,255,.5);}
+.tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:2rem;}
+.tab{padding:.5rem 1.1rem;border-radius:8px;font-size:.82rem;font-weight:600;cursor:pointer;
+  border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.55);transition:all .2s;background:transparent;}
+.tab.active{background:var(--verde);color:white;border-color:var(--verde);}
+.tab:hover:not(.active){border-color:rgba(255,255,255,.4);color:white;}
+.screen-frame{margin-top:1.5rem;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.1);display:none;}
+.screen-frame.active{display:block;}
+.screen-bar{background:#1a1a1a;padding:.7rem 1rem;display:flex;gap:.5rem;align-items:center;}
+.screen-dot{width:10px;height:10px;border-radius:50%;}
+.screen-url{background:#2a2a2a;color:#888;font-size:.75rem;font-family:monospace;
+  padding:.3rem .8rem;border-radius:5px;margin-left:.5rem;flex:1;max-width:320px;}
+
+/* ADMIN SHELL */
+.admin-shell{display:grid;grid-template-columns:220px 1fr;min-height:480px;font-size:.82rem;}
+.admin-sidebar{background:var(--verde-oscuro);color:white;padding:1.5rem 0;}
+.sidebar-brand{padding:0 1.2rem 1.5rem;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:1rem;}
+.sidebar-brand-name{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;}
+.sidebar-brand-sub{font-size:.72rem;opacity:.5;}
+.sl{display:flex;align-items:center;gap:.7rem;padding:.55rem 1.2rem;font-size:.8rem;
+  color:rgba(255,255,255,.65);cursor:pointer;transition:all .15s;}
+.sl:hover,.sl.active{color:white;background:rgba(255,255,255,.1);}
+.sl.active{border-left:2px solid var(--verde-claro);}
+.admin-main{background:#f9fafb;padding:1.5rem;}
+.admin-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;}
+.admin-title{font-size:1.1rem;font-weight:700;color:var(--verde-oscuro);}
+.as-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;margin-bottom:1.5rem;}
+.as-card{background:white;border-radius:10px;padding:.9rem;border:1px solid #e9e5db;}
+.as-val{font-size:1.4rem;font-weight:800;color:var(--verde-oscuro);}
+.as-lbl{font-size:.7rem;color:var(--muted);margin-top:.1rem;}
+.as-change{font-size:.7rem;color:#10b981;font-weight:600;margin-top:.2rem;}
+.tabla{width:100%;border-collapse:collapse;background:white;border-radius:10px;overflow:hidden;border:1px solid #e9e5db;}
+.tabla th{background:#f9fafb;font-size:.72rem;font-weight:600;color:var(--muted);
+  padding:.7rem 1rem;text-align:left;border-bottom:1px solid #e9e5db;text-transform:uppercase;letter-spacing:.05em;}
+.tabla td{padding:.7rem 1rem;font-size:.78rem;border-bottom:1px solid #f3f4f6;color:var(--text);}
+.tabla tr:last-child td{border-bottom:none;}
+.bs{font-size:.68rem;font-weight:700;padding:.2rem .6rem;border-radius:5px;}
+.bs-ok{background:#d1fae5;color:#065f46;}
+.bs-pend{background:#fef3c7;color:#92400e;}
+.bs-cancel{background:#fee2e2;color:#991b1b;}
+
+/* LOGIN DEMO */
+.login-screen{background:linear-gradient(135deg,#1b4332 0%,#2d6a4f 100%);
+  display:flex;align-items:center;justify-content:center;padding:3rem 2rem;}
+.lc{background:white;border-radius:20px;padding:2.5rem;width:100%;max-width:360px;box-shadow:0 24px 64px rgba(0,0,0,.3);}
+.lc-brand{text-align:center;margin-bottom:2rem;}
+.lc-logo{width:56px;height:56px;background:var(--verde-oscuro);border-radius:16px;
+  display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin:0 auto .8rem;}
+.lc-title{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:800;color:var(--verde-oscuro);}
+.lc-sub{font-size:.78rem;color:var(--muted);margin-top:.2rem;}
+.lc-label{font-size:.78rem;font-weight:600;color:#374151;margin-bottom:.3rem;display:block;}
+.lc-input{width:100%;border:1.5px solid #e5e7eb;border-radius:8px;padding:.65rem .9rem;font-size:.88rem;margin-bottom:1rem;color:var(--text);}
+.lc-btn{width:100%;background:#2d6a4f;color:white;border:none;border-radius:10px;padding:.8rem;font-weight:700;font-size:.9rem;cursor:pointer;}
+.lc-back{text-align:center;margin-top:.8rem;font-size:.75rem;color:var(--muted);}
+.lc-back a{color:var(--muted);text-decoration:none;}
+
+/* TESTIMONIOS */
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:3rem;}
+.testi{background:white;border-radius:14px;padding:1.5rem;border:1px solid #e9e5db;}
+.t-stars{color:#f59e0b;font-size:.9rem;margin-bottom:.8rem;}
+.t-text{font-size:.85rem;color:#374151;line-height:1.6;margin-bottom:1rem;font-style:italic;}
+.t-author{display:flex;align-items:center;gap:.7rem;}
+.t-avatar{width:36px;height:36px;border-radius:50%;object-fit:cover;}
+.t-name{font-weight:700;font-size:.82rem;color:var(--verde-oscuro);}
+.t-loc{font-size:.72rem;color:var(--muted);}
+
+/* CTA */
+.cta{background:linear-gradient(135deg,#1b4332,var(--verde));padding:5rem 2rem;text-align:center;color:white;}
+.cta h2{font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:900;margin-bottom:1rem;}
+.cta p{font-size:1rem;opacity:.8;max-width:500px;margin:0 auto 2rem;line-height:1.7;}
+.btn-wsp{display:inline-flex;align-items:center;gap:.6rem;background:white;color:var(--verde-oscuro);
+  font-weight:800;font-size:1rem;padding:1rem 2.5rem;border-radius:12px;text-decoration:none;
+  transition:transform .2s,box-shadow .2s;}
+.btn-wsp:hover{transform:translateY(-3px);box-shadow:0 16px 40px rgba(0,0,0,.25);color:var(--verde-oscuro);}
+
+footer{background:var(--verde-oscuro);color:rgba(255,255,255,.6);text-align:center;padding:2rem;font-size:.82rem;}
+footer span{color:rgba(255,255,255,.9);font-weight:600;}
+
+/* SCROLL HINT */
+.scroll-hint{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);
+  color:rgba(255,255,255,.5);font-size:.78rem;text-align:center;z-index:2;}
+.scroll-arrow{width:20px;height:20px;border-right:2px solid rgba(255,255,255,.4);
+  border-bottom:2px solid rgba(255,255,255,.4);transform:rotate(45deg);margin:.4rem auto 0;
+  animation:sarrow 1.5s ease infinite;}
+@keyframes sarrow{0%,100%{transform:rotate(45deg) translateY(0);}50%{transform:rotate(45deg) translateY(5px);}}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+.anim{opacity:0;}
+.anim.visible{animation:fadeUp .6s ease forwards;}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .hero-content{grid-template-columns:1fr;}
+  .search-card{display:none;}
+  .stats-inner{grid-template-columns:repeat(2,1fr);}
+  .pasos-grid{grid-template-columns:repeat(2,1fr);}
+  .pasos-grid::before{display:none;}
+  .gallery{grid-template-columns:1fr 1fr;grid-template-rows:auto;}
+  .gallery .main{grid-row:auto;}
+  .admin-shell{grid-template-columns:1fr;}
+  .admin-sidebar{display:none;}
+  .as-grid{grid-template-columns:repeat(2,1fr);}
+  .testi-grid{grid-template-columns:1fr;}
+  .nav-links{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <!-- LOGO: reemplaza con tu imagen. Ruta sugerida: assets/img/logo.png -->
+    <img src="assets/img/logo.png" alt="Logo Casa del Árbol"
+         style="height:38px;width:auto;object-fit:contain;"
+         onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <div class="nav-icon" style="display:none"><i class="ti ti-tree"></i></div>
+    <span class="nav-name">Casa del Árbol</span>
+  </div>
+  <div class="nav-links">
+    <a href="#cabanas">Cabañas</a>
+    <a href="#experiencias">Experiencias</a>
+    <a href="#sistema">Sistema admin</a>
+    <a href="#contacto">Contacto</a>
+    <a href="#sistema" class="nav-cta">Demo admin →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="inicio">
+  <!--
+    VIDEO HERO — ruta: assets/video/hero.mp4
+    POSTER (imagen previa al video) — ruta: assets/img/hero-poster.jpg
+  -->
+  <video class="hero-video" autoplay muted loop playsinline
+    src="assets/video/hero.mp4"
+    poster="assets/img/hero-poster.jpg">
+  </video>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="anim">
+      <div class="hero-badge">🌿 &nbsp;Naturaleza · Descanso · Aventura</div>
+      <h1>Tu refugio en<br>medio del <span>bosque</span></h1>
+      <p class="hero-sub">Cabañas privadas rodeadas de naturaleza en Ecuador. Desconéctate del mundo y reconéctate contigo mismo en Casa del Árbol.</p>
+      <div class="hero-actions">
+        <a href="#cabanas" class="btn-hero-solid"><i class="ti ti-home"></i> Ver cabañas</a>
+        <a href="https://wa.me/593000000000" class="btn-hero-ghost"><i class="ti ti-brand-whatsapp"></i> Consultar por WhatsApp</a>
+      </div>
+    </div>
+    <div class="search-card anim" style="animation-delay:.2s">
+      <h6><i class="ti ti-search" style="color:var(--verde)"></i> &nbsp;Verifica disponibilidad</h6>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-bottom:.8rem">
+        <div>
+          <label class="s-label">Check-in</label>
+          <input type="date" class="s-input" value="2025-07-15">
+        </div>
+        <div>
+          <label class="s-label">Check-out</label>
+          <input type="date" class="s-input" value="2025-07-18">
+        </div>
+      </div>
+      <label class="s-label">Personas</label>
+      <select class="s-input">
+        <option>Cualquiera</option>
+        <option>1-2 personas</option>
+        <option>3-4 personas</option>
+        <option selected>5-6 personas</option>
+        <option>7+ personas</option>
+      </select>
+      <button class="btn-buscar"><i class="ti ti-search"></i> Buscar disponibilidad</button>
+      <p style="font-size:.72rem;color:var(--muted);text-align:center;margin-top:.8rem">Sin costo de reserva · Cancelación flexible</p>
+    </div>
+  </div>
+  <div class="scroll-hint">Desliza para explorar<div class="scroll-arrow"></div></div>
+</section>
+
+<!-- STATS -->
+<section class="stats">
+  <div class="stats-inner">
+    <div class="anim"><div class="stat-val">4</div><div class="stat-lbl">🏕️ Cabañas únicas</div></div>
+    <div class="anim"><div class="stat-val">4.9</div><div class="stat-lbl">⭐ Calificación promedio</div></div>
+    <div class="anim"><div class="stat-val">500+</div><div class="stat-lbl">👥 Familias felices</div></div>
+    <div class="anim"><div class="stat-val">100%</div><div class="stat-lbl">🌿 Rodeado de naturaleza</div></div>
+  </div>
+</section>
+
+<!-- CABAÑAS -->
+<section class="section" id="cabanas">
+  <div class="section-inner">
+    <p class="section-eyebrow">🌲 Nuestros alojamientos</p>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem">
+      <div>
+        <h2 class="section-title">Cabañas disponibles</h2>
+        <p class="section-sub">Cada cabaña es un mundo propio. Elige la que mejor se adapte a tu grupo y estilo.</p>
+      </div>
+      <a href="#cabanas" class="btn-ver" style="flex-shrink:0">Ver todas →</a>
+    </div>
+    <div class="cabanas-grid">
+      <div class="cabana-card anim">
+        <div class="card-img-wrap">
+          <!-- CABAÑA 1 — ruta: assets/img/cabana-el-roble.jpg -->
+          <img src="assets/img/casadelarbol.jpg" alt="Cabaña Casa del Arbol">
+          <div class="precio-badge">Desde $85/noche</div>
+          <div class="cap-badge"><i class="ti ti-users" style="font-size:11px"></i> 2 personas</div>
+        </div>
+        <div class="card-body">
+          <div class="card-name">Cabaña Casa del Arbol</div>
+          <p class="card-desc">Perfecta para parejas. Jacuzzi privado, vista al bosque y desayuno incluido.</p>
+          <div class="tags"><span class="tag">🛁 Jacuzzi</span><span class="tag">🌄 Vista bosque</span><span class="tag">☕ Desayuno</span></div>
+          <div class="card-footer-row">
+            <div><span class="card-price-lbl">Precio/noche</span><div class="card-price">$85.00</div></div>
+            <a href="#" class="btn-ver">Ver cabaña →</a>
+          </div>
+        </div>
+      </div>
+      <div class="cabana-card anim" style="animation-delay:.1s">
+        <div class="card-img-wrap">
+          <!-- CABAÑA 2 — ruta: assets/img/cabana-la-ceiba.jpg -->
+          <img src="assets/img/casa_alpina.jpg" alt="Cabaña Alpina">
+          <div class="precio-badge">Desde $120/noche</div>
+          <div class="cap-badge"><i class="ti ti-users" style="font-size:11px"></i> 4 personas</div>
+        </div>
+        <div class="card-body">
+          <div class="card-name">Cabaña Alpina</div>
+          <p class="card-desc">Familiar con 2 habitaciones, cocina equipada y terraza con hamacas.</p>
+          <div class="tags"><span class="tag">🍳 Cocina</span><span class="tag">🌿 Terraza</span><span class="tag">🔥 Fogón</span></div>
+          <div class="card-footer-row">
+            <div><span class="card-price-lbl">Precio/noche</span><div class="card-price">$120.00</div></div>
+            <a href="#" class="btn-ver">Ver cabaña →</a>
+          </div>
+        </div>
+      </div>
+      <div class="cabana-card anim" style="animation-delay:.2s">
+        <div class="card-img-wrap">
+          <!-- CABAÑA 3 — ruta: assets/img/cabana-bambu.jpg -->
+          <img src="assets/img/casa_domo.jpg" alt="Cabaña Domo">
+          <div class="precio-badge">Desde $160/noche</div>
+          <div class="cap-badge"><i class="ti ti-users" style="font-size:11px"></i> 6 personas</div>
+        </div>
+        <div class="card-body">
+          <div class="card-name">Cabaña Domo</div>
+          <p class="card-desc">Construcción en bambú nativo, piscina privada y sala de estar amplia.</p>
+          <div class="tags"><span class="tag">🏊 Piscina</span><span class="tag">🎋 Bambú</span><span class="tag">🎮 Sala</span></div>
+          <div class="card-footer-row">
+            <div><span class="card-price-lbl">Precio/noche</span><div class="card-price">$160.00</div></div>
+            <a href="#" class="btn-ver">Ver cabaña →</a>
+          </div>
+        </div>
+      </div>
+      <div class="cabana-card anim" style="animation-delay:.3s">
+        <div class="card-img-wrap">
+          <!-- CABAÑA 4 — ruta: assets/img/villa-arbol.jpg -->
+          <img src="assets/img/casa_principal.jpg" alt="Villa Árbol">
+          <div class="precio-badge">Desde $220/noche</div>
+          <div class="cap-badge"><i class="ti ti-users" style="font-size:11px"></i> 10 personas</div>
+        </div>
+        <div class="card-body">
+          <div class="card-name">Cabaña Vip</div>
+          <p class="card-desc">Nuestra villa más grande. Ideal para grupos, con asador, sala de juegos y más.</p>
+          <div class="tags"><span class="tag">🏠 Villa</span><span class="tag">🎯 Juegos</span><span class="tag">🥩 Asador</span></div>
+          <div class="card-footer-row">
+            <div><span class="card-price-lbl">Precio/noche</span><div class="card-price">$220.00</div></div>
+            <a href="#" class="btn-ver">Ver cabaña →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALERÍA -->
+<section class="section" style="padding-top:0">
+  <div class="section-inner">
+    <p class="section-eyebrow">📸 Galería</p>
+    <h2 class="section-title">Un rincón para cada momento</h2>
+    <div class="gallery anim">
+      <!-- GALERÍA — coloca tus mejores fotos de la propiedad -->
+      <!-- Principal (ocupa toda la altura izquierda) — ruta: assets/img/galeria-principal.jpg -->
+      <img class="main" src="assets/img/galeria-principal.jpg" alt="Vista principal">
+      <!-- ruta: assets/img/galeria-bosque.jpg -->
+      <img src="assets/img/galeria-bosque.jpg" alt="Bosque">
+      <!-- ruta: assets/img/galeria-amanecer.jpg -->
+      <img src="assets/img/galeria-amanecer.jpg" alt="Amanecer">
+      <!-- ruta: assets/img/galeria-interior.jpg -->
+      <img src="assets/img/galeria-interior.jpg" alt="Interior">
+      <!-- ruta: assets/img/galeria-naturaleza.jpg -->
+      <img src="assets/img/galeria-naturaleza.jpg" alt="Naturaleza">
+    </div>
+  </div>
+</section>
+
+<!-- SERVICIOS -->
+<section class="section" style="background:var(--crema)" id="experiencias">
+  <div class="section-inner">
+    <p class="section-eyebrow">✨ Lo que incluye tu estadía</p>
+    <h2 class="section-title">Experiencias y servicios</h2>
+    <div class="srv-grid">
+      <div class="srv-item anim"><div class="srv-icon">🍽️</div><div><div class="srv-title">Restaurante & Room Service</div><div class="srv-desc">Gastronomía local en el restaurante o a tu cabaña vía QR.</div></div></div>
+      <div class="srv-item anim"><div class="srv-icon">🥾</div><div><div class="srv-title">Tours y aventura</div><div class="srv-desc">Caminatas guiadas, kayak, ciclismo de montaña y más.</div></div></div>
+      <div class="srv-item anim"><div class="srv-icon">💆</div><div><div class="srv-title">Spa & bienestar</div><div class="srv-desc">Masajes relajantes, terapias naturales y tratamientos artesanales.</div></div></div>
+      <div class="srv-item anim"><div class="srv-icon">🚐</div><div><div class="srv-title">Transporte</div><div class="srv-desc">Traslados desde y hacia el aeropuerto o ciudad más cercana.</div></div></div>
+      <div class="srv-item anim"><div class="srv-icon">🌐</div><div><div class="srv-title">WiFi en toda la propiedad</div><div class="srv-desc">Conectividad de alta velocidad en cabañas y áreas comunes.</div></div></div>
+      <div class="srv-item anim"><div class="srv-icon">🐄</div><div><div class="srv-title">Productos locales</div><div class="srv-desc">Quesos, mermeladas y alimentos frescos de productores de la zona.</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CÓMO RESERVAR -->
+<section class="section">
+  <div class="section-inner" style="text-align:center">
+    <p class="section-eyebrow">Proceso de reserva</p>
+    <h2 class="section-title">4 pasos, sin complicaciones</h2>
+    <div class="pasos-grid">
+      <div class="paso anim"><div class="paso-num">🔍<span class="n">1</span></div><div class="paso-title">Elige tu cabaña</div><p class="paso-desc">Explora y selecciona las fechas de tu estadía.</p></div>
+      <div class="paso anim" style="animation-delay:.1s"><div class="paso-num">📋<span class="n">2</span></div><div class="paso-title">Llena el formulario</div><p class="paso-desc">Completa tus datos y añade solicitudes especiales.</p></div>
+      <div class="paso anim" style="animation-delay:.2s"><div class="paso-num">💳<span class="n">3</span></div><div class="paso-title">Paga seguro</div><p class="paso-desc">Transferencia bancaria o tarjeta con PayPhone.</p></div>
+      <div class="paso anim" style="animation-delay:.3s"><div class="paso-num">🏕️<span class="n">4</span></div><div class="paso-title">¡Disfruta!</div><p class="paso-desc">Confirmaremos tu reserva. Te esperamos con los brazos abiertos.</p></div>
+    </div>
+    <div style="margin-top:3rem">
+      <a href="#cabanas" class="btn-hero-solid" style="margin:0 auto">Comenzar mi reserva 🌿</a>
+    </div>
+  </div>
+</section>
+
+<!-- SISTEMA ADMIN -->
+<section class="screens" id="sistema">
+  <div class="section-inner">
+    <p class="section-eyebrow">⚙️ Sistema de gestión</p>
+    <h2 class="section-title">Panel de administración completo</h2>
+    <p class="section-sub">Gestiona reservas, cabañas, pagos y clientes desde un solo lugar, en tiempo real.</p>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab(this,'dashboard')">Dashboard</button>
+      <button class="tab" onclick="switchTab(this,'reservas')">Gestión de reservas</button>
+      <button class="tab" onclick="switchTab(this,'login')">Login admin</button>
+      <button class="tab" onclick="switchTab(this,'movil')">Vista móvil</button>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="screen-frame active" id="tab-dashboard">
+      <div class="screen-bar">
+        <div class="screen-dot" style="background:#ff5f57"></div>
+        <div class="screen-dot" style="background:#ffbd2e"></div>
+        <div class="screen-dot" style="background:#28ca41"></div>
+        <div class="screen-url">casadelarbol.com/admin/dashboard</div>
+      </div>
+      <div class="admin-shell">
+        <div class="admin-sidebar">
+          <div class="sidebar-brand">
+            <div class="sidebar-brand-name">🌳 Casa del Árbol</div>
+            <div class="sidebar-brand-sub">Panel admin</div>
+          </div>
+          <div class="sl active"><i class="ti ti-layout-dashboard"></i> Dashboard</div>
+          <div class="sl"><i class="ti ti-calendar"></i> Reservas</div>
+          <div class="sl"><i class="ti ti-home"></i> Cabañas</div>
+          <div class="sl"><i class="ti ti-users"></i> Clientes</div>
+          <div class="sl"><i class="ti ti-credit-card"></i> Pagos</div>
+          <div class="sl"><i class="ti ti-chart-bar"></i> Reportes</div>
+          <div class="sl"><i class="ti ti-settings"></i> Configuración</div>
+        </div>
+        <div class="admin-main">
+          <div class="admin-header">
+            <div class="admin-title">Dashboard</div>
+            <div style="font-size:.75rem;color:var(--muted)">Miércoles, 25 junio 2025</div>
+          </div>
+          <div class="as-grid">
+            <div class="as-card"><div class="as-val">$4,280</div><div class="as-lbl">Ingresos del mes</div><div class="as-change">↑ 12% vs mes anterior</div></div>
+            <div class="as-card"><div class="as-val">34</div><div class="as-lbl">Reservas activas</div><div class="as-change">↑ 8% este mes</div></div>
+            <div class="as-card"><div class="as-val">91%</div><div class="as-lbl">Ocupación</div><div class="as-change">↑ 5% este mes</div></div>
+            <div class="as-card"><div class="as-val">4.9 ⭐</div><div class="as-lbl">Rating promedio</div><div class="as-change">128 reseñas</div></div>
+          </div>
+          <table class="tabla">
+            <thead>
+              <tr><th>Huésped</th><th>Cabaña</th><th>Check-in</th><th>Check-out</th><th>Total</th><th>Estado</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>María González</td><td>El Roble</td><td>25 Jun</td><td>28 Jun</td><td>$255</td><td><span class="bs bs-ok">Confirmada</span></td></tr>
+              <tr><td>Carlos Ramos</td><td>La Ceiba</td><td>26 Jun</td><td>30 Jun</td><td>$480</td><td><span class="bs bs-ok">Confirmada</span></td></tr>
+              <tr><td>Ana Patiño</td><td>Villa Árbol</td><td>28 Jun</td><td>02 Jul</td><td>$880</td><td><span class="bs bs-pend">Pendiente</span></td></tr>
+              <tr><td>Luis Vera</td><td>Bambú</td><td>01 Jul</td><td>04 Jul</td><td>$480</td><td><span class="bs bs-ok">Confirmada</span></td></tr>
+              <tr><td>Sofía Torres</td><td>El Roble</td><td>05 Jul</td><td>07 Jul</td><td>$170</td><td><span class="bs bs-cancel">Cancelada</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESERVAS -->
+    <div class="screen-frame" id="tab-reservas">
+      <div class="screen-bar">
+        <div class="screen-dot" style="background:#ff5f57"></div>
+        <div class="screen-dot" style="background:#ffbd2e"></div>
+        <div class="screen-dot" style="background:#28ca41"></div>
+        <div class="screen-url">casadelarbol.com/admin/reservas</div>
+      </div>
+      <div class="admin-shell">
+        <div class="admin-sidebar">
+          <div class="sidebar-brand">
+            <div class="sidebar-brand-name">🌳 Casa del Árbol</div>
+            <div class="sidebar-brand-sub">Panel admin</div>
+          </div>
+          <div class="sl"><i class="ti ti-layout-dashboard"></i> Dashboard</div>
+          <div class="sl active"><i class="ti ti-calendar"></i> Reservas</div>
+          <div class="sl"><i class="ti ti-home"></i> Cabañas</div>
+          <div class="sl"><i class="ti ti-users"></i> Clientes</div>
+          <div class="sl"><i class="ti ti-credit-card"></i> Pagos</div>
+          <div class="sl"><i class="ti ti-chart-bar"></i> Reportes</div>
+          <div class="sl"><i class="ti ti-settings"></i> Configuración</div>
+        </div>
+        <div class="admin-main">
+          <div class="admin-header">
+            <div class="admin-title">Gestión de Reservas</div>
+            <button style="background:var(--verde);color:white;border:none;border-radius:8px;padding:.45rem .9rem;font-size:.78rem;font-weight:700;cursor:pointer">+ Nueva reserva</button>
+          </div>
+          <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem;align-items:center">
+            <button style="background:var(--verde);color:white;border:none;border-radius:6px;padding:.3rem .8rem;font-size:.72rem;font-weight:700">Todas</button>
+            <button style="background:white;border:1px solid #e5e7eb;border-radius:6px;padding:.3rem .8rem;font-size:.72rem;color:var(--muted)">Confirmadas</button>
+            <button style="background:white;border:1px solid #e5e7eb;border-radius:6px;padding:.3rem .8rem;font-size:.72rem;color:var(--muted)">Pendientes</button>
+            <button style="background:white;border:1px solid #e5e7eb;border-radius:6px;padding:.3rem .8rem;font-size:.72rem;color:var(--muted)">Canceladas</button>
+            <input type="text" placeholder="🔍  Buscar huésped..." style="border:1px solid #e5e7eb;border-radius:6px;padding:.3rem .8rem;font-size:.72rem;flex:1;min-width:150px;outline:none">
+          </div>
+          <table class="tabla">
+            <thead>
+              <tr><th>#</th><th>Huésped</th><th>Cabaña</th><th>Fechas</th><th>Pax</th><th>Total</th><th>Pago</th><th>Estado</th><th>Acciones</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="color:var(--muted)">#1042</td>
+                <td><strong>María González</strong><br><span style="color:var(--muted);font-size:.7rem">maria@email.com</span></td>
+                <td>El Roble</td><td>25–28 Jun</td><td>2</td><td><strong>$255</strong></td>
+                <td><span style="font-size:.68rem;background:#d1fae5;color:#065f46;padding:.15rem .5rem;border-radius:4px;font-weight:700">Pagado</span></td>
+                <td><span class="bs bs-ok">Confirmada</span></td>
+                <td><button style="background:none;border:none;color:var(--verde);font-size:.75rem;cursor:pointer;font-weight:600">Ver</button> <button style="background:none;border:none;color:#6b7280;font-size:.75rem;cursor:pointer;font-weight:600">Editar</button></td>
+              </tr>
+              <tr>
+                <td style="color:var(--muted)">#1043</td>
+                <td><strong>Carlos Ramos</strong><br><span style="color:var(--muted);font-size:.7rem">carlos@email.com</span></td>
+                <td>La Ceiba</td><td>26–30 Jun</td><td>4</td><td><strong>$480</strong></td>
+                <td><span style="font-size:.68rem;background:#d1fae5;color:#065f46;padding:.15rem .5rem;border-radius:4px;font-weight:700">Pagado</span></td>
+                <td><span class="bs bs-ok">Confirmada</span></td>
+                <td><button style="background:none;border:none;color:var(--verde);font-size:.75rem;cursor:pointer;font-weight:600">Ver</button> <button style="background:none;border:none;color:#6b7280;font-size:.75rem;cursor:pointer;font-weight:600">Editar</button></td>
+              </tr>
+              <tr>
+                <td style="color:var(--muted)">#1044</td>
+                <td><strong>Ana Patiño</strong><br><span style="color:var(--muted);font-size:.7rem">ana@email.com</span></td>
+                <td>Villa Árbol</td><td>28 Jun–02 Jul</td><td>8</td><td><strong>$880</strong></td>
+                <td><span style="font-size:.68rem;background:#fef3c7;color:#92400e;padding:.15rem .5rem;border-radius:4px;font-weight:700">50% abonado</span></td>
+                <td><span class="bs bs-pend">Pendiente</span></td>
+                <td><button style="background:none;border:none;color:var(--verde);font-size:.75rem;cursor:pointer;font-weight:600">Ver</button> <button style="background:none;border:none;color:#6b7280;font-size:.75rem;cursor:pointer;font-weight:600">Editar</button></td>
+              </tr>
+              <tr>
+                <td style="color:var(--muted)">#1045</td>
+                <td><strong>Luis Vera</strong><br><span style="color:var(--muted);font-size:.7rem">luis@email.com</span></td>
+                <td>Bambú</td><td>01–04 Jul</td><td>5</td><td><strong>$480</strong></td>
+                <td><span style="font-size:.68rem;background:#d1fae5;color:#065f46;padding:.15rem .5rem;border-radius:4px;font-weight:700">Pagado</span></td>
+                <td><span class="bs bs-ok">Confirmada</span></td>
+                <td><button style="background:none;border:none;color:var(--verde);font-size:.75rem;cursor:pointer;font-weight:600">Ver</button> <button style="background:none;border:none;color:#6b7280;font-size:.75rem;cursor:pointer;font-weight:600">Editar</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="screen-frame" id="tab-login">
+      <div class="screen-bar">
+        <div class="screen-dot" style="background:#ff5f57"></div>
+        <div class="screen-dot" style="background:#ffbd2e"></div>
+        <div class="screen-dot" style="background:#28ca41"></div>
+        <div class="screen-url">casadelarbol.com/admin</div>
+      </div>
+      <div class="login-screen">
+        <div class="lc">
+          <div class="lc-brand">
+            <!-- LOGO LOGIN — ruta: assets/img/logo.png -->
+            <div class="lc-logo">
+              <img src="assets/img/logo.png" alt="Logo" style="width:36px;height:36px;object-fit:contain;"
+                   onerror="this.outerHTML='🌳'">
+            </div>
+            <div class="lc-title">Casa del Árbol</div>
+            <div class="lc-sub">Panel de administración</div>
+          </div>
+          <label class="lc-label">Email</label>
+          <input type="email" class="lc-input" value="admin@casadelarbol.com" readonly>
+          <label class="lc-label">Contraseña</label>
+          <input type="password" class="lc-input" value="••••••••" readonly>
+          <button class="lc-btn">Ingresar al panel</button>
+          <div class="lc-back"><a href="#">← Ver sitio público</a></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MÓVIL -->
+    <div class="screen-frame" id="tab-movil">
+      <div class="screen-bar">
+        <div class="screen-dot" style="background:#ff5f57"></div>
+        <div class="screen-dot" style="background:#ffbd2e"></div>
+        <div class="screen-dot" style="background:#28ca41"></div>
+        <div class="screen-url">casadelarbol.com — móvil</div>
+      </div>
+      <div style="background:#f3f4f6;padding:2.5rem;display:flex;justify-content:center;gap:2rem;flex-wrap:wrap">
+        <!-- Phone 1: Home -->
+        <div style="width:280px;background:white;border-radius:36px;overflow:hidden;border:8px solid #1a1a1a;box-shadow:0 24px 64px rgba(0,0,0,.3)">
+          <div style="position:relative">
+            <!-- MÓVIL hero — ruta: assets/img/cabana-el-roble.jpg -->
+            <img src="assets/img/cabana-el-roble.jpg" style="width:100%;height:140px;object-fit:cover;filter:brightness(.55)" alt="">
+            <div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:.8rem;background:linear-gradient(transparent,rgba(27,67,50,.8))">
+              <div style="font-family:'Playfair Display',serif;font-size:1rem;font-weight:900;color:white;line-height:1.2">Tu refugio en el bosque</div>
+              <div style="font-size:.65rem;color:rgba(255,255,255,.75);margin-top:.3rem">Ecuador · Naturaleza · Descanso</div>
+            </div>
+          </div>
+          <div style="padding:.9rem">
+            <div style="background:var(--crema);border-radius:10px;padding:.8rem;margin-bottom:.9rem">
+              <div style="font-size:.68rem;font-weight:700;color:var(--verde-oscuro);margin-bottom:.5rem">🔍 Disponibilidad</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:.3rem;margin-bottom:.4rem">
+                <div style="background:white;border:1px solid #e5e7eb;border-radius:6px;padding:.35rem .5rem;font-size:.65rem">📅 15/07</div>
+                <div style="background:white;border:1px solid #e5e7eb;border-radius:6px;padding:.35rem .5rem;font-size:.65rem">📅 18/07</div>
+              </div>
+              <button style="width:100%;background:var(--verde);color:white;border:none;border-radius:6px;padding:.4rem;font-size:.7rem;font-weight:700">Buscar →</button>
+            </div>
+            <div style="font-size:.72rem;font-weight:700;color:var(--verde-oscuro);margin-bottom:.5rem">Cabañas disponibles</div>
+            <div style="border:1px solid #f0ede7;border-radius:10px;overflow:hidden;margin-bottom:.5rem">
+              <!-- MÓVIL miniatura — ruta: assets/img/cabana-la-ceiba.jpg -->
+              <img src="assets/img/cabana-la-ceiba.jpg" style="width:100%;height:70px;object-fit:cover" alt="">
+              <div style="padding:.55rem">
+                <div style="font-size:.78rem;font-weight:700;color:var(--verde-oscuro)">Cabaña La Ceiba</div>
+                <div style="font-size:.65rem;color:var(--muted)">4 personas · $120/noche</div>
+                <button style="margin-top:.35rem;background:var(--verde);color:white;border:none;border-radius:5px;padding:.2rem .6rem;font-size:.65rem;font-weight:700">Ver →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Phone 2: Detalle reserva -->
+        <div style="width:280px;background:white;border-radius:36px;overflow:hidden;border:8px solid #1a1a1a;box-shadow:0 24px 64px rgba(0,0,0,.3)">
+          <div style="background:var(--verde-oscuro);padding:.9rem 1rem;color:white">
+            <div style="font-size:.7rem;opacity:.6;margin-bottom:.2rem">← Volver</div>
+            <div style="font-family:'Playfair Display',serif;font-size:.95rem;font-weight:700">Cabaña El Roble</div>
+            <div style="font-size:.65rem;opacity:.7">Confirmación de reserva</div>
+          </div>
+          <div style="padding:.9rem">
+            <!-- MÓVIL detalle reserva — ruta: assets/img/cabana-el-roble.jpg -->
+            <img src="assets/img/cabana-el-roble.jpg" style="width:100%;height:100px;object-fit:cover;border-radius:8px;margin-bottom:.7rem" alt="">
+            <div style="background:#f0fdf4;border-radius:8px;padding:.7rem;margin-bottom:.7rem;border:1px solid #bbf7d0">
+              <div style="font-size:.68rem;font-weight:700;color:#166534;margin-bottom:.5rem">✅ Reserva confirmada</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:.4rem">
+                <div><div style="font-size:.6rem;color:var(--muted)">Check-in</div><div style="font-size:.72rem;font-weight:700;color:var(--verde-oscuro)">25 Jun 2025</div></div>
+                <div><div style="font-size:.6rem;color:var(--muted)">Check-out</div><div style="font-size:.72rem;font-weight:700;color:var(--verde-oscuro)">28 Jun 2025</div></div>
+                <div><div style="font-size:.6rem;color:var(--muted)">Personas</div><div style="font-size:.72rem;font-weight:700;color:var(--verde-oscuro)">2</div></div>
+                <div><div style="font-size:.6rem;color:var(--muted)">Total</div><div style="font-size:.72rem;font-weight:700;color:var(--verde)">$255.00</div></div>
+              </div>
+            </div>
+            <button style="width:100%;background:var(--verde);color:white;border:none;border-radius:8px;padding:.55rem;font-size:.75rem;font-weight:700;margin-bottom:.4rem">Ver voucher PDF</button>
+            <button style="width:100%;background:white;color:#25d366;border:1.5px solid #25d366;border-radius:8px;padding:.55rem;font-size:.75rem;font-weight:700;display:flex;align-items:center;justify-content:center;gap:.3rem">
+              <span>WhatsApp</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIOS -->
+<section class="section" style="background:var(--crema)">
+  <div class="section-inner">
+    <p class="section-eyebrow">💬 Lo que dicen nuestros huéspedes</p>
+    <h2 class="section-title">Experiencias reales</h2>
+    <div class="testi-grid">
+      <div class="testi anim">
+        <div class="t-stars">★★★★★</div>
+        <p class="t-text">"Una experiencia mágica. La cabaña era exactamente como en las fotos, el equipo súper atento y la naturaleza hace todo el trabajo de relajarte."</p>
+        <div class="t-author">
+          <!-- AVATAR cliente 1 — ruta: assets/img/cliente-maria.jpg -->
+          <img class="t-avatar" src="assets/img/cliente-maria.jpg" alt="María"
+               onerror="this.style.display='none'">
+          <div><div class="t-name">María González</div><div class="t-loc">Quito, Ecuador</div></div>
+        </div>
+      </div>
+      <div class="testi anim" style="animation-delay:.1s">
+        <div class="t-stars">★★★★★</div>
+        <p class="t-text">"Fuimos con la familia para el feriado y quedamos encantados. El sistema de reserva fue facilísimo, recibimos confirmación inmediata. ¡Volvemos pronto!"</p>
+        <div class="t-author">
+          <!-- AVATAR cliente 2 — ruta: assets/img/cliente-carlos.jpg -->
+          <img class="t-avatar" src="assets/img/cliente-carlos.jpg" alt="Carlos"
+               onerror="this.style.display='none'">
+          <div><div class="t-name">Carlos Ramos</div><div class="t-loc">Guayaquil, Ecuador</div></div>
+        </div>
+      </div>
+      <div class="testi anim" style="animation-delay:.2s">
+        <div class="t-stars">★★★★★</div>
+        <p class="t-text">"El jacuzzi privado con vista al bosque fue lo mejor. La plataforma es muy intuitiva. Los propietarios responden rápido por WhatsApp."</p>
+        <div class="t-author">
+          <!-- AVATAR cliente 3 — ruta: assets/img/cliente-ana.jpg -->
+          <img class="t-avatar" src="assets/img/cliente-ana.jpg" alt="Ana"
+               onerror="this.style.display='none'">
+          <div><div class="t-name">Ana Patiño</div><div class="t-loc">Cuenca, Ecuador</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta" id="contacto">
+  <h2>¿Listo para escapar?</h2>
+  <p>Escríbenos por WhatsApp y te ayudamos a elegir la cabaña perfecta. Respondemos en menos de 15 minutos.</p>
+  <a href="https://wa.me/593000000000?text=Hola!%20Me%20interesa%20reservar%20una%20cabaña" class="btn-wsp">
+    <i class="ti ti-brand-whatsapp" style="font-size:1.4rem;color:#25d366"></i>
+    Abrir WhatsApp
+  </a>
+</section>
+
+<footer>
+  <p>© 2025 <span>Casa del Árbol</span> · Sistema de reservas desarrollado a medida · Ecuador 🌿</p>
+</footer>
+
+<script>
+function switchTab(btn, id) {
+  document.querySelectorAll('.screen-frame').forEach(f => f.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.12 });
+document.querySelectorAll('.anim').forEach(el => obs.observe(el));
+
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const t = document.querySelector(a.getAttribute('href'));
+    if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth' }); }
+  });
+});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
